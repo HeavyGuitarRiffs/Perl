@@ -1,0 +1,673 @@
+#!/usr/bin/perl
+use strict;
+use warnings;
+
+# ================================================================
+# Perl Boilerplates Collection
+#
+# ABOUT THE LANGUAGE:
+# Perl is a high-level, dynamic scripting language known for text
+# processing, automation, sysadmin tasks, and "There's more than one
+# way to do it" (TMTOWTDI).
+#
+# CREATOR:
+# Perl was created by Larry Wall in 1987.
+#
+# POPULAR SITES / SERVICES HISTORICALLY USING PERL:
+# - Craigslist
+# - IMDb
+# - DuckDuckGo backend systems
+# - cPanel (hosting control panel)
+# - Movable Type (blogging platform)
+#
+# This file demonstrates four distinct Perl coding styles:
+#
+# 1. Object-Oriented Perl (traditional manually implemented OO)
+#    * Difference: Uses bless(), manual constructors, and hash-based
+#      objects. Classic Perl OO.
+#
+# 2. Modern Perl (v5.36 syntax)
+#    * Difference: Uses 'use v5.36;' enabling signatures and
+#      simplified syntax (no @_, no prototypes).
+#
+# 3. Perl with Moose
+#    * Difference: Moose provides modern OOP with attributes, types,
+#      and roles. Much cleaner than manual Perl OO.
+#
+# 4. Perl for CLI / System Automation
+#    * Difference: A script-oriented style focusing on command-line
+#      parsing and system tasks.
+#
+# ================================================================
+
+
+
+# ================================================================
+# 1. OBJECT-ORIENTED PERL (Traditional)
+#    Differences:
+#    - You create classes manually using packages.
+#    - Objects are blessed hash references.
+#    - Methods receive $self explicitly as the first argument.
+# ================================================================
+
+{
+    package MyObject;
+
+    # ---------------------------------------------
+    # Constructor: creates a new object with a name.
+    # ---------------------------------------------
+    sub new {
+        my ($class, %args) = @_;
+        my $self = {
+            name => $args{name} // 'Unknown',
+        };
+        bless $self, $class;
+        return $self;
+    }
+
+    # ---------------------------------------------
+    # Method: greet prints a greeting from the object.
+    # ---------------------------------------------
+    sub greet {
+        my ($self) = @_;
+        print "Object says hello, I am $self->{name}\n";
+    }
+}
+
+# Example usage:
+my $obj = MyObject->new(name => "TraditionalOO");
+$obj->greet();
+
+
+
+# ================================================================
+# 2. MODERN PERL (v5.36 SYNTAX)
+#    Differences:
+#    - Enables subroutine signatures: sub func ($x, $y)
+#    - No need to unpack @_ manually.
+#    - Cleaner, more readable modern Perl.
+# ================================================================
+
+{
+    use v5.36;  # modern Perl features
+
+    # ---------------------------------------------
+    # Function: add_numbers returns the sum of two numbers.
+    # ---------------------------------------------
+    sub add_numbers ($a, $b) {
+        return $a + $b;
+    }
+
+    # ---------------------------------------------
+    # Function: show_sum prints the result of add_numbers.
+    # ---------------------------------------------
+    sub show_sum ($x, $y) {
+        my $sum = add_numbers($x, $y);
+        say "Modern Perl Sum: $sum";
+    }
+
+    show_sum(10, 20);
+}
+
+
+
+# ================================================================
+# 3. PERL WITH MOOSE (Modern OOP Framework)
+#    Differences:
+#    - Moose provides attributes, types, roles, and modern OOP.
+#    - More concise and powerful than manual bless().
+#    - Automatically generates accessors.
+# ================================================================
+
+{
+    package MooseExample;
+    use Moose;
+
+    # ---------------------------------------------
+    # Attribute: 'title' is a string attribute with a default value.
+    # ---------------------------------------------
+    has 'title' => (
+        is      => 'rw',
+        isa     => 'Str',
+        default => 'Moose Object',
+    );
+
+    # ---------------------------------------------
+    # Method: describe prints the object's title property.
+    # ---------------------------------------------
+    sub describe {
+        my ($self) = @_;
+        print "Moose Object Title: " . $self->title . "\n";
+    }
+
+    no Moose;
+}
+
+# Example usage:
+my $m_obj = MooseExample->new(title => "Powered by Moose");
+$m_obj->describe();
+
+
+
+# ================================================================
+# 4. SCRIPT TAILORED FOR CLI / SYSTEM AUTOMATION
+#    Differences:
+#    - Script-style Perl focusing on command-line tools.
+#    - Uses Getopt::Long for argument parsing.
+#    - Performs automation/sysadmin tasks.
+# ================================================================
+
+{
+    use Getopt::Long;
+
+    my $filename;
+
+    # ---------------------------------------------
+    # Function: parse_cli parses command-line arguments.
+    # ---------------------------------------------
+    sub parse_cli {
+        GetOptions("file=s" => \$filename)
+            or die "Error parsing arguments\n";
+
+        if (!$filename) {
+            die "Usage: script.pl --file <filename>\n";
+        }
+    }
+
+    # ---------------------------------------------
+    # Function: count_lines counts lines in a file.
+    # ---------------------------------------------
+    sub count_lines {
+        my ($file) = @_;
+        open my $fh, '<', $file or die "Cannot open $file: $!";
+        my $count = 0;
+        $count++ while <$fh>;
+        close $fh;
+        return $count;
+    }
+
+    # ---------------------------------------------
+    # Function: run executes the CLI tool logic.
+    # ---------------------------------------------
+    sub run {
+        parse_cli();
+        my $lines = count_lines($filename);
+        print "File '$filename' has $lines lines.\n";
+    }
+
+    # Uncomment if you want CLI mode enabled by default:
+    # run() unless caller();
+}
+
+# ================================================================
+# PERL MEGA-BOILERPLATE COLLECTION
+# This single file contains:
+# 1. Advanced Moose example (roles, types, method modifiers)
+# 2. PSGI/Plack web app example
+# 3. Dancer2 skeleton
+# 4. Mojolicious skeleton
+# 5. Multi-file project layout simulated inside one file
+# Each section is extensively commented.
+# ================================================================
+
+
+# ================================================================
+# 1. ADVANCED MOOSE EXAMPLE
+# Demonstrates roles, type constraints, and method modifiers.
+# ================================================================
+{
+    package TypesExample;
+    use Moose;
+    use Moose::Util::TypeConstraints;
+
+    # Define a custom type constraint
+    subtype 'PositiveInt',
+        as 'Int',
+        where { $_ > 0 },
+        message { "Value must be > 0" };
+
+    # A role representing something with a name
+    package HasName;
+    use Moose::Role;
+
+    has 'name' => (
+        is       => 'rw',
+        isa      => 'Str',
+        required => 1,
+    );
+
+    # A class consuming the role
+    package AdvancedObject;
+    use Moose;
+    with 'HasName';
+
+    has 'value' => (
+        is  => 'rw',
+        isa => 'PositiveInt',
+    );
+
+    # BEFORE modifier: runs before method
+    before 'describe' => sub {
+        my $self = shift;
+        warn "[LOG] describe() called for object: " . $self->name . "\n";
+    };
+
+    # The main method
+    sub describe {
+        my ($self) = @_;
+        print "Object: " . $self->name . ", value=" . $self->value . "\n";
+    }
+
+    # AROUND modifier wraps method behavior
+    around 'describe' => sub {
+        my ($orig, $self) = @_;
+        print "=== Start Description ===\n";
+        $self->$orig();
+        print "=== End Description ===\n";
+    };
+
+    no Moose;
+}
+
+
+# ================================================================
+# 2. PSGI / PLACK EXAMPLE
+# A minimal PSGI app compatible with Starman or plackup.
+# ================================================================
+{
+    package MyPSGIApp;
+
+    # PSGI apps return a subref that receives $env and returns
+    # [ status_code, [ headers... ], [ body ] ]
+    sub app {
+        return sub {
+            my $env = shift;
+
+            return [
+                200,
+                [ 'Content-Type' => 'text/plain' ],
+                [ "Hello from PSGI/Plack!" ],
+            ];
+        };
+    }
+}
+
+
+# ================================================================
+# 3. DANCER2 SKELETON
+# Shows routes and startup structure of a Dancer2 app.
+# ================================================================
+{
+    package MyDancerApp;
+    use Dancer2;
+
+    get '/' => sub {
+        return "Welcome to Dancer2!";
+    };
+
+    get '/hello/:name' => sub {
+        return "Hello, " . route_parameters->get('name');
+    };
+
+    # Normally 'dance' starts the app, but we avoid running it here.
+}
+
+
+# ================================================================
+# 4. MOJOLICIOUS SKELETON
+# A lightweight, real-time-capable web framework example.
+# ================================================================
+{
+    package MyMojoApp;
+    use Mojo::Base 'Mojolicious';
+
+    sub startup {
+        my $self = shift;
+
+        # Router
+        my $r = $self->routes;
+
+        # Route: GET /
+        $r->get('/')->to(cb => sub {
+            my $c = shift;
+            $c->render(text => 'Hello from Mojolicious!');
+        });
+
+        # Route with parameter
+        $r->get('/hello/:name')->to(cb => sub {
+            my $c = shift;
+            $c->render(text => 'Hello ' . $c->stash('name'));
+        });
+    }
+}
+
+
+# ================================================================
+# 5. SIMULATED MULTI-FILE PROJECT LAYOUT
+# Flattened into one file for demonstration.
+# (Normally these would be separate .pm and .pl files.)
+# ================================================================
+
+# -----------------------------
+# lib/MyApp.pm
+# -----------------------------
+{
+    package MyApp;
+    use Moose;
+
+    sub run {
+        print "MyApp core module running...\n";
+    }
+
+    no Moose;
+}
+
+# -----------------------------
+# lib/MyApp/Model/User.pm
+# -----------------------------
+{
+    package MyApp::Model::User;
+    use Moose;
+
+    has 'username' => (is => 'rw', isa => 'Str', required => 1);
+
+    sub info {
+        my ($self) = @_;
+        return "User: " . $self->username;
+    }
+
+    no Moose;
+}
+
+# -----------------------------
+# lib/MyApp/Controller/API.pm
+# -----------------------------
+{
+    package MyApp::Controller::API;
+    use Moose;
+    use MyApp::Model::User;
+
+    sub get_user_info {
+        my ($self, $name) = @_;
+        my $user = MyApp::Model::User->new(username => $name);
+        return $user->info();
+    }
+
+    no Moose;
+}
+
+# -----------------------------
+# bin/app.pl
+# -----------------------------
+{
+    package main;
+
+    # Simulating a runner script for the project
+    sub main {
+        print "Running full Perl mega-boilerplate...\n";
+
+        # Advanced Moose section demo
+        my $obj = AdvancedObject->new(name => "MooseObj", value => 42);
+        $obj->describe();
+
+        # Simulate calling the multi-file project controller
+        my $api = MyApp::Controller::API->new();
+        print $api->get_user_info("Alice") . "\n";
+
+        print "All components loaded.\n";
+    }
+
+    main();
+}
+
+# ================================================================
+# ADDITIONAL FEATURES ADDED ON USER REQUEST
+#  - DBIx::Class example (schema + result class)
+#  - MooseX extensions (MooseX::StrictConstructor, MooseX::ClassAttribute)
+#  - Real multi-file project: explicit file contents for each file
+#  - Test suite using Test::More and prove (t/ files)
+#  - REST API layer example (PSGI + JSON endpoints)
+#  - Deployment boilerplates: Starman, Hypnotoad, Docker
+#
+# Below are code examples and commented file contents. To convert these
+# into real files: copy each "-- FILE: path --" block into the indicated
+# path under your project directory.
+# ================================================================
+
+
+# -----------------------------
+# DBIx::Class EXAMPLE
+# -----------------------------
+{
+    =pod
+    Example DBIx::Class schema and result class. This demonstrates how
+    to declare a schema and a simple Result (table) class. In a real
+    project these would be saved under lib/MyApp/Schema.pm and
+    lib/MyApp/Schema/Result/User.pm respectively.
+    =cut
+
+    package MyApp::Schema;
+    use base 'DBIx::Class::Schema';
+    __PACKAGE__->load_namespaces;
+
+    package MyApp::Schema::Result::User;
+    use strict;
+    use warnings;
+    use base 'DBIx::Class::Core';
+
+    __PACKAGE__->table('users');
+    __PACKAGE__->add_columns(
+        id => { data_type => 'integer', is_auto_increment => 1 },
+        username => { data_type => 'text' },
+        email    => { data_type => 'text' },
+    );
+    __PACKAGE__->set_primary_key('id');
+
+    1;
+}
+
+
+# -----------------------------
+# MooseX EXAMPLE
+# -----------------------------
+{
+    =pod
+    Small examples showing MooseX modules usage.
+    - MooseX::StrictConstructor: prevents unknown constructor args
+    - MooseX::ClassAttribute: class-level attributes
+    =cut
+
+    package MX::Example;
+    use Moose;
+    use MooseX::StrictConstructor;
+    use MooseX::ClassAttribute;
+
+    class_has 'app_name' => ( is => 'ro', isa => 'Str', default => 'MyApp' );
+
+    has 'instance_id' => ( is => 'ro', isa => 'Str', required => 1 );
+
+    sub info {
+        my ($self) = @_;
+        return $self->app_name . " instance:" . $self->instance_id;
+    }
+
+    no Moose;
+}
+
+
+# -----------------------------
+# REAL MULTI-FILE PROJECT (file-by-file blocks)
+# -----------------------------
+
+=pod
+Save each block below as a separate file under the paths indicated.
+For example, copy the content between "-- FILE: lib/MyApp.pm --" and
+the next block into lib/MyApp.pm.
+
+The blocks include: lib/MyApp.pm, lib/MyApp/Schema.pm,
+lib/MyApp/Schema/Result/User.pm, bin/app.psgi, t/01-core.t,
+Dockerfile, and a simple systemd service example.
+=cut
+
+-- FILE: lib/MyApp.pm --
+package MyApp;
+use Moose;
+use MyApp::Schema;
+
+sub start {
+    my ($class) = @_;
+    print "MyApp starting...\n";
+}
+
+no Moose;
+1;
+-- END FILE --
+
+-- FILE: lib/MyApp/Schema.pm --
+package MyApp::Schema;
+use base 'DBIx::Class::Schema';
+__PACKAGE__->load_namespaces;
+1;
+-- END FILE --
+
+-- FILE: lib/MyApp/Schema/Result/User.pm --
+package MyApp::Schema::Result::User;
+use strict;
+use warnings;
+use base 'DBIx::Class::Core';
+
+__PACKAGE__->table('users');
+__PACKAGE__->add_columns(
+    id => { data_type => 'integer', is_auto_increment => 1 },
+    username => { data_type => 'text' },
+    email    => { data_type => 'text' },
+);
+__PACKAGE__->set_primary_key('id');
+
+1;
+-- END FILE --
+
+-- FILE: bin/app.psgi --
+# PSGI entrypoint for running under Starman
+use strict;
+use warnings;
+use Plack::Request;
+use JSON::MaybeXS;
+use MyApp::Schema;
+
+my $schema = MyApp::Schema->connect('dbi:SQLite:dbname=myapp.db');
+
+my $app = sub {
+    my $env = shift;
+    my $req = Plack::Request->new($env);
+
+    if ($req->path eq '/api/users' && $req->method eq 'GET') {
+        my @users = $schema->resultset('User')->all;
+        my @data  = map { { id => $_->id, username => $_->username, email => $_->email } } @users;
+        return [200, ['Content-Type' => 'application/json'], [ JSON::MaybeXS->new->encode(
+            { users => \\@data }
+        )]];
+    }
+
+    return [200, ['Content-Type' => 'text/plain'], ['Hello from MyApp PSGI']];
+};
+
+return $app;
+-- END FILE --
+
+-- FILE: t/01-core.t --
+use Test::More tests => 2;
+use_ok('MyApp');
+
+ok(1, 'sanity');
+-- END FILE --
+
+-- FILE: Dockerfile --
+FROM perl:5.36
+WORKDIR /app
+COPY . /app
+RUN cpanm --notest DBIx::Class Dancer2 Mojolicious Plack Starman JSON::MaybeXS Moose MooseX::StrictConstructor MooseX::ClassAttribute
+EXPOSE 5000
+CMD ["/bin/sh", "-c", "starman --workers 5 --listen :5000 bin/app.psgi"]
+-- END FILE --
+
+-- FILE: myapp.service (systemd example) --
+[Unit]
+Description=MyApp PSGI (Starman)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/myapp
+ExecStart=/usr/local/bin/starman --workers 5 --listen :5000 /var/www/myapp/bin/app.psgi
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+-- END FILE --
+
+
+# -----------------------------
+# TEST SUITE (prove + Test::More)
+# -----------------------------
+{
+    =pod
+    The t/01-core.t above is a minimal test. To run tests locally:
+
+      prove -l
+
+    or using Perl directly:
+
+      perl -Ilib t/01-core.t
+    =cut
+}
+
+
+# -----------------------------
+# REST API LAYER (PSGI JSON endpoints)
+# -----------------------------
+{
+    =pod
+    The bin/app.psgi file above demonstrates a simple REST endpoint
+    at GET /api/users returning JSON. For more realistic APIs consider
+    using a framework like Dancer2 or Mojolicious to handle routing,
+    parameter parsing, validation, and content negotiation.
+    =cut
+}
+
+
+# -----------------------------
+# DEPLOYMENT SUGGESTIONS
+# -----------------------------
+{
+    =pod
+    Starman (PSGI server):
+      starman --workers 5 --listen :5000 bin/app.psgi
+
+    Hypnotoad (Mojolicious):
+      hypnotoad script/my_mojo_app
+
+    Docker:
+      Build: docker build -t myapp:latest .
+      Run:   docker run -p 5000:5000 myapp:latest
+
+    Additional production notes:
+    - Use Plack::Middleware::ReverseProxy behind nginx
+    - Use environment variables for config (DB DSN, secrets)
+    - Use a process supervisor (systemd) for Starman; Hypnotoad manages
+      its own processes for Mojolicious.
+    =cut
+}
+
+
+# ================================================================
+# END OF ADDED FEATURES
+# ================================================================
+
+
+
+
+# ================================================================
+# END OF BOILERPLATE COLLECTION
+# ================================================================
